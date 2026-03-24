@@ -1,6 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_app/features/home/data/models/joke_response/joke_response.dart';
 import 'package:riverpod_app/features/home/data/repo/home_repo.dart';
+import 'package:riverpod_app/core/di/dependency_injection.dart';
+
+
+/// Single source of truth for the home feature provider.
+/// Riverpod creates [HomeController]; [HomeRepo] is resolved from GetIt.
+final homeControllerProvider =
+    AsyncNotifierProvider<HomeController, JokeResponse>(
+  () => HomeController(getIt<HomeRepo>()),
+);
+
+
 
 /// Manages the async state for the home joke feature.
 /// Provider declaration lives in home_provider.dart.
@@ -9,19 +20,11 @@ class HomeController extends AsyncNotifier<JokeResponse> {
   HomeController(this.homeRepo);
 
   @override
-  Future<JokeResponse> build() => _fetch();
+  Future<JokeResponse> build() => homeRepo.getJoke();
 
-  Future<JokeResponse> _fetch() async {
-    final result = await homeRepo.getJoke();
-    return result.fold(
-      (failure) => throw Exception(failure.toString()),
-      (joke) => joke,
-    );
-  }
-
-  /// Refresh / retry — resets to loading then resolves.
+  /// Re-triggers build() → loading → data/error.
   Future<void> refresh() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(_fetch);
+    ref.invalidateSelf();
+    await future;
   }
 }
