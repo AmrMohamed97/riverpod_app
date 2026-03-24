@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_app/features/home/data/models/joke_response/joke_response.dart';
-import 'package:riverpod_app/features/home/presentation/provider/home_provider.dart';
+import 'package:riverpod_app/features/home/presentation/controller/home_controller.dart';
 
 class Home extends ConsumerWidget {
   const Home({super.key});

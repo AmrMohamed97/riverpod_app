@@ -1,4 +1,3 @@
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:riverpod_app/core/error/failure.dart';
@@ -12,15 +11,13 @@ class HomeRepoImpl implements HomeRepo {
   HomeRepoImpl(this.homeDataSource);
 
   @override
-  Future<Either<Failure, JokeResponse>> getJoke() async {
+  Future<JokeResponse> getJoke() async {
     try {
-      final response = await homeDataSource.getJoke();
-      return Right(response);
+      return await homeDataSource.getJoke();
+    } on DioException catch (e) {
+      throw ServerFailure.fromDioError(e);
     } catch (e) {
-      if (e is DioException) {
-        return Left(ServerFailure.fromDioError(e));
-      }
-      return Left(ServerFailure(e.toString()));
+      throw ServerFailure(e.toString());
     }
   }
 }
